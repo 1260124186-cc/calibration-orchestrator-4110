@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "calibration-orchestrator",
+  "summary": "管理实验设备校准提交、质量复核和维护派发的后端服务",
+  "project_type": "实验设备校准编排 Web 服务",
+  "delivery_intro": "处理实验设备校准记录、复核状态转换和维护计划派发。",
+  "user_roles": ["实验管理员", "质量复核员", "维护工程师"],
+  "entities": ["equipment", "calibration", "review", "maintenance-plan", "activity"],
+  "workflows": [
+    {"id":"submit-calibration","name":"提交校准","actor":"实验管理员","entry":"POST /calibrations","steps":["校验设备和读数","创建待复核记录并更新设备"],"success":"返回待复核校准记录","failure":"未知设备或重复活动被拒绝","verification":"提交后查询设备状态"},
+    {"id":"review-calibration","name":"确认复核","actor":"质量复核员","entry":"POST /calibrations/{id}/review","steps":["读取待复核记录","写入复核结论并更新设备"],"success":"返回更新后的校准记录","failure":"重复复核被拒绝","verification":"异常读数产生维护计划"},
+    {"id":"dispatch-maintenance","name":"派发维护","actor":"维护工程师","entry":"POST /maintenance/{id}/dispatch","steps":["读取待派发计划","更新计划和设备运行状态"],"success":"返回已派发计划","failure":"重复派发被拒绝","verification":"活动报告显示维护中设备"}
+  ],
+  "module_plan": [
+    {"package":"internal/domain","workflow_ids":["submit-calibration","review-calibration","dispatch-maintenance"]},
+    {"package":"internal/service","workflow_ids":["submit-calibration","review-calibration"]},
+    {"package":"internal/workflow","workflow_ids":["dispatch-maintenance"]},
+    {"package":"internal/report","workflow_ids":["submit-calibration","review-calibration","dispatch-maintenance"]}
+  ],
+  "interfaces": [
+    {"name":"calibration API","workflow_ids":["submit-calibration"]},
+    {"name":"review API","workflow_ids":["review-calibration"]},
+    {"name":"maintenance API","workflow_ids":["dispatch-maintenance"]}
+  ]
+}
