@@ -1,0 +1,9 @@
+{
+  "shape": "backend",
+  "service": {"command":"go run ./cmd/calibctl serve --addr 127.0.0.1:18096","health":{"url":"http://127.0.0.1:18096/healthz","contains":"ok"},"api":{"method":"GET","url":"http://127.0.0.1:18096/equipment/EQ-100","contains":"EQ-100"}},
+  "workflow_checks": [
+    {"workflow_id":"submit-calibration","method":"POST","url":"http://127.0.0.1:18096/calibrations","body":"{\"equipment_id\":\"EQ-100\",\"operator\":\"audit\",\"measured_value\":10.1}","status":201,"contains":"CAL-"},
+    {"workflow_id":"review-calibration","method":"POST","url":"http://127.0.0.1:18096/calibrations/CAL-101/review","body":"{\"reviewer\":\"audit\",\"approved\":true}","status":200,"contains":"approved"},
+    {"workflow_id":"dispatch-maintenance","method":"POST","url":"http://127.0.0.1:18096/maintenance/PLAN-001/dispatch","body":"{\"engineer\":\"audit\"}","status":200,"contains":"dispatched"}
+  ]
+}
