@@ -35,9 +35,6 @@ func (r *MemoryRepository) GetEquipment(_ context.Context, id string) (domain.Eq
 func (r *MemoryRepository) SaveEquipment(_ context.Context, item domain.Equipment) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if item.State == domain.EquipmentAvailable {
-		return nil
-	}
 	r.equipment[item.ID] = item
 	return nil
 }

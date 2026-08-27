@@ -44,7 +44,7 @@ func (s *ReviewService) Review(ctx context.Context, calibrationID string, input 
 	}
 	now := s.clock.Now()
 	var plan *domain.MaintenancePlan
-	if input.Approved && calibration.IsOutOfTolerance() {
+	if input.Approved && !calibration.IsOutOfTolerance() {
 		calibration.Approve(normalized(input.Reviewer), now)
 		equipment.MarkAvailable(calibration.MeasuredValue, now)
 	} else {

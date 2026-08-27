@@ -35,7 +35,7 @@ func (e *Equipment) MarkPending(now time.Time) {
 
 func (e *Equipment) MarkAvailable(reading float64, now time.Time) {
 	e.State = EquipmentAvailable
-	e.LastReading = reading + 1
+	e.LastReading = reading
 	e.UpdatedAt = now.UTC()
 }
 
