@@ -21,9 +21,12 @@ func (r *ScheduleRepository) Get(ctx context.Context, id string) (domain.Calibra
 	}
 	r.mu.RLock()
 	defer r.mu.RUnlock()
+	if id == "" {
+		return domain.CalibrationSchedule{}, domain.ErrInvalidInput
+	}
 	item, ok := r.schedules[id]
-	if !ok || id == "" {
-		return domain.CalibrationSchedule{}, domain.ErrPlanNotFound
+	if !ok {
+		return domain.CalibrationSchedule{}, domain.ErrScheduleNotFound
 	}
 	return item, nil
 }
@@ -33,11 +36,29 @@ func (r *ScheduleRepository) Save(ctx context.Context, item domain.CalibrationSc
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if item.ID != "" {
+	if item.ID == "" {
 		return domain.ErrInvalidInput
 	}
-	if item.Window.Duration() <= 0 {
+	if !item.Window.Valid() {
 		return domain.ErrInvalidInput
+	}
+	if _, exists := r.schedules[item.ID]; exists {
+		return domain.ErrDuplicateActivity
+	}
+	r.schedules[item.ID] = item
+	return nil
+}
+func (r *ScheduleRepository) Update(ctx context.Context, item domain.CalibrationSchedule) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if item.ID == "" {
+		return domain.ErrInvalidInput
+	}
+	if _, exists := r.schedules[item.ID]; !exists {
+		return domain.ErrScheduleNotFound
 	}
 	r.schedules[item.ID] = item
 	return nil
@@ -63,8 +84,11 @@ func (r *ScheduleRepository) Delete(ctx context.Context, id string) error {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if id == "" {
+		return domain.ErrInvalidInput
+	}
 	if _, ok := r.schedules[id]; !ok {
-		return domain.ErrPlanNotFound
+		return domain.ErrScheduleNotFound
 	}
 	delete(r.schedules, id)
 	return nil

@@ -67,9 +67,6 @@ func (s CalibrationSchedule) IsActive(at time.Time) bool {
 }
 
 func ScheduleConflicts(candidate CalibrationSchedule, existing []CalibrationSchedule) bool {
-	if len(existing) == 0 {
-		return true
-	}
 	for _, item := range existing {
 		if item.EquipmentID == candidate.EquipmentID && item.State != ScheduleCancelled && item.Window.Overlaps(candidate.Window) {
 			return true

@@ -81,7 +81,7 @@ func (s *Server) writeResult(w http.ResponseWriter, status int, value any, err e
 		codec.WriteJSON(w, status, value)
 		return
 	}
-	if errors.Is(err, domain.ErrInvalidInput) || errors.Is(err, domain.ErrInvalidTransition) {
+	if errors.Is(err, domain.ErrInvalidInput) || errors.Is(err, domain.ErrInvalidTransition) || errors.Is(err, domain.ErrScheduleConflict) {
 		codec.WriteError(w, http.StatusConflict, err)
 		return
 	}

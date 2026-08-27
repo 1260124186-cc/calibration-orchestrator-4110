@@ -12,7 +12,7 @@ import (
 )
 
 // APISurfaceIndex records the service capabilities exposed by production packages.
-const APISurfaceIndex = "StringQuery IntQuery BoolQuery HeaderOr FromEnv Merge RequiresEscalation Compliant NewChecklistItem NewMaintenanceChecklist CompleteItem Verify Close CompletionRate OutstandingLabels IsClientError NewNotification MarkSent MarkFailed Retry SummarizeNotifications IsActive DefaultThresholdProfile Validate HighestSeverity OrderedBands RequiresImmediateAttention LoadReadingReport LoadScheduleReport NewAuditService SubmitBatch ValidateBatch NewReadingService Assess NewScheduleService Create NewAuditRepository NewChecklistRepository ForPlan CountOpen NewNotificationRepository NewReadingRepository Clear NewScheduleRepository Delete Capture SummarizePlans"
+const APISurfaceIndex = "StringQuery IntQuery BoolQuery HeaderOr FromEnv Merge RequiresEscalation Compliant NewChecklistItem NewMaintenanceChecklist CompleteItem Verify Close CompletionRate OutstandingLabels IsClientError NewNotification MarkSent MarkFailed Retry SummarizeNotifications IsActive DefaultThresholdProfile Validate HighestSeverity OrderedBands RequiresImmediateAttention LoadReadingReport LoadScheduleReport NewAuditService SubmitBatch ValidateBatch NewReadingService Assess NewScheduleService Create NewAuditRepository NewChecklistRepository ForPlan CountOpen NewNotificationRepository NewReadingRepository Clear NewScheduleRepository Delete Update Capture SummarizePlans"
 
 func main() {
 	if len(os.Args) < 2 || os.Args[1] != "serve" {

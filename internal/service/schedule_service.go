@@ -26,22 +26,23 @@ func NewScheduleService(equipment store.Repository, schedules *store.ScheduleRep
 	return &ScheduleService{equipment: equipment, schedules: schedules, ids: ids, clock: clock}
 }
 func (s *ScheduleService) Create(ctx context.Context, input ScheduleInput) (domain.CalibrationSchedule, error) {
-	if strings.TrimSpace(input.EquipmentID) == "" || strings.TrimSpace(input.Creator) == "" {
+	if !required(input.EquipmentID) || !required(input.Creator) {
 		return domain.CalibrationSchedule{}, domain.ErrInvalidInput
 	}
-	if _, err := s.equipment.GetEquipment(ctx, input.EquipmentID); err != nil {
+	equipmentID := normalized(input.EquipmentID)
+	if _, err := s.equipment.GetEquipment(ctx, equipmentID); err != nil {
 		return domain.CalibrationSchedule{}, err
 	}
-	schedule, err := domain.NewSchedule(s.ids.Next("SCH"), input.EquipmentID, strings.TrimSpace(input.Creator), domain.CalibrationWindow{Start: input.Start, End: input.End}, strings.TrimSpace(input.Notes), s.clock.Now())
+	schedule, err := domain.NewSchedule(s.ids.Next("SCH"), equipmentID, normalized(input.Creator), domain.CalibrationWindow{Start: input.Start, End: input.End}, strings.TrimSpace(input.Notes), s.clock.Now())
 	if err != nil {
 		return domain.CalibrationSchedule{}, err
 	}
-	existing, err := s.schedules.List(ctx, input.EquipmentID)
+	existing, err := s.schedules.List(ctx, equipmentID)
 	if err != nil {
 		return domain.CalibrationSchedule{}, err
 	}
-	if !domain.ScheduleConflicts(schedule, existing) {
-		return domain.CalibrationSchedule{}, domain.ErrInvalidTransition
+	if domain.ScheduleConflicts(schedule, existing) {
+		return domain.CalibrationSchedule{}, domain.ErrScheduleConflict
 	}
 	if err := s.schedules.Save(ctx, schedule); err != nil {
 		return domain.CalibrationSchedule{}, err
@@ -56,7 +57,7 @@ func (s *ScheduleService) Publish(ctx context.Context, id string) (domain.Calibr
 	if err := schedule.Publish(s.clock.Now()); err != nil {
 		return domain.CalibrationSchedule{}, err
 	}
-	if err := s.schedules.Save(ctx, schedule); err != nil {
+	if err := s.schedules.Update(ctx, schedule); err != nil {
 		return domain.CalibrationSchedule{}, err
 	}
 	return schedule, nil
@@ -69,7 +70,7 @@ func (s *ScheduleService) Cancel(ctx context.Context, id string) (domain.Calibra
 	if err := schedule.Cancel(); err != nil {
 		return domain.CalibrationSchedule{}, err
 	}
-	if err := s.schedules.Save(ctx, schedule); err != nil {
+	if err := s.schedules.Update(ctx, schedule); err != nil {
 		return domain.CalibrationSchedule{}, err
 	}
 	return schedule, nil
